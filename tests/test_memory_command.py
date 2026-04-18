@@ -612,6 +612,16 @@ class TestBuildStats:
         assert "0.00" not in text
         assert "(0.0%)" not in text
 
+    def test_handles_integer_prompt_version_keys(self):
+        """Regression test for #338: int prompt_version keys must not crash."""
+        stats = _stats(
+            extracted_count=5,
+            by_prompt_version={1: 3, 2: 2},
+        )
+        text, _ = memory_command._build_stats(stats)
+        assert "1" in text
+        assert "2" in text
+
     def test_renders_percentages_when_confidence_present(self):
         # Inverse of the n/a test: when confidence data is present,
         # the below-threshold rows must still render as percentages

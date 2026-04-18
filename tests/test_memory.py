@@ -1904,6 +1904,27 @@ class TestGetStatsExtended:
         )
         assert stats.by_prompt_version == {"v3": 2, "v2": 1}
 
+    def test_int_prompt_version_cast_to_str(self):
+        """Regression test for #338: integer prompt_version in metadata
+        must be cast to str so _build_stats does not crash."""
+        stats = self._stats_with(
+            [
+                {
+                    "id": "1",
+                    "memory": "x",
+                    "score": 0.0,
+                    "metadata": {
+                        "source": "extracted",
+                        "tags": ["fact"],
+                        "confidence": 0.9,
+                        "prompt_version": 1,
+                    },
+                    "created_at": "",
+                },
+            ]
+        )
+        assert stats.by_prompt_version == {"1": 1}
+
     def test_empty_extracted_set_yields_none_confidence(self):
         """No extracted rows -> min/median/max are None (NOT 0.0) so
         the UI can render "n/a" rather than a misleading score."""
